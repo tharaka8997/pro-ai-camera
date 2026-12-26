@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRO AI CAMERA</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+header {
+  padding: 18px;
+  font-size: 23px;
+  font-weight: bold;
+  color: #00e5ff;
+}
+#camera {
+  width: 100%;
+  height: 70vh;
+  object-fit: cover;
+  background: #151515;
+}
+.controls {
+  padding: 20px;
+}
+button {
+  padding: 15px 24px;
+  margin: 8px;
+  border: none;
+  border-radius: 30px;
+  background: #00e5ff;
+  color: black;
+  font-size: 16px;
+  font-weight: bold;
+}
+#preview {
+  max-width: 90%;
+  margin-top: 15px;
+}
+</style>
+</head>
+<body>
+
+<header>PRO AI CAMERA</header>
+
+<video id="camera" autoplay playsinline></video>
+
+<div class="controls">
+<button onclick="startCamera()">OPEN CAMERA</button>
+<button onclick="takePhoto()">TAKE PHOTO</button>
+<button onclick="switchCamera()">SWITCH CAMERA</button>
+<canvas id="canvas" hidden></canvas>
+<div>
+<img id="preview">
+</div>
+</div>
+
+<script>
+let stream;
+let facing = "environment";
+
+async function startCamera() {
+  try {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing },
+      audio: false
+    });
+
+    document.getElementById("camera").srcObject = stream;
+  } catch (error) {
+    alert("Camera permission required!");
+  }
+}
+
+function takePhoto() {
+  const video = document.getElementById("camera");
+  const canvas = document.getElementById("canvas");
+
+  if (!video.videoWidth) {
+    alert("Please open camera first!");
+    return;
+  }
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  canvas.getContext("2d").drawImage(
+    video, 0, 0, canvas.width, canvas.height
+  );
+
+  document.getElementById("preview").src =
+    canvas.toDataURL("image/jpeg", 0.95);
+}
+
+async function switchCamera() {
+  facing = facing === "environment"
+    ? "user" : "environment";
+  await startCamera();
+}
+</script>
+
+</body>
+</html>
